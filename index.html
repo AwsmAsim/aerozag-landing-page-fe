@@ -4,6 +4,14 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>AeroZag — Passenger Experience AI for Regional Airlines</title>
+<script>
+  // Single source of truth for the backend API.
+  // Localhost during dev; Railway URL in production. Update the production URL after deploy.
+  window.AEROZAG_API_BASE =
+    (location.hostname === 'localhost' || location.hostname === '127.0.0.1')
+      ? 'http://localhost:3000'
+      : 'https://aerozag-backend-production.up.railway.app';
+</script>
 <meta name="description" content="AeroZag is the AI passenger experience layer for regional airlines — one intelligent interface that handles every query, add-on, payment, and escalation." />
 <link rel="icon" href="assets/favicon.ico" sizes="any" />
 <link rel="apple-touch-icon" href="assets/icon-192.png" />
@@ -186,10 +194,6 @@
   .foot-col a:hover{color:#fff}
   .foot-bottom{margin-top:50px;padding-top:24px;border-top:1px solid rgba(255,255,255,.1);display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#7e8b8f;flex-wrap:wrap;gap:12px}
 
-  /* ---------- Chat widget ---------- */
-  .chat{position:fixed;bottom:22px;right:22px;z-index:80;width:62px;height:62px;border-radius:50%;background:var(--orange);box-shadow:0 12px 36px rgba(192,84,48,.42);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .2s}
-  .chat:hover{transform:scale(1.06)}
-  .chat svg{width:28px;height:28px;stroke:#fff}
 
   /* ---------- responsive ---------- */
   @media(max-width:900px){
@@ -229,7 +233,7 @@
       <a href="#difference">Why AeroZag</a>
       <a href="#audience">Who We Serve</a>
       <a href="#approach">How We Partner</a>
-      <a href="#contact" class="btn btn-primary">Book a Demo</a>
+      <button class="btn btn-primary" onclick="openDemo()">Book a Demo</button>
     </nav>
   </div>
 </header>
@@ -242,7 +246,7 @@
       <h1>Every passenger. <span class="accent">One intelligent interface.</span></h1>
       <p class="lede">AeroZag is the AI layer that sits between your airline and your passengers — handling queries, managing add-ons, processing payments, and escalating tickets only when a human is truly needed. Built specifically for airlines. Live from day one.</p>
       <div class="hero-cta">
-        <a href="#contact" class="btn btn-primary">See a Live Demo →</a>
+        <button class="btn btn-primary" onclick="openDemo()">See a Live Demo →</button>
         <a href="#product" class="btn btn-light">How It Works</a>
       </div>
       <div class="hero-stats">
@@ -418,7 +422,7 @@
     <h2>See it working on a real airline conversation.</h2>
     <p>Book a 30-minute live demo. We'll run through actual passenger scenarios — queries, add-on purchases, payment, escalation — and show you exactly what your passengers would experience.</p>
     <div class="btns">
-      <a href="mailto:hello@aerozag.com" class="btn btn-light">Book a Live Demo →</a>
+      <button class="btn btn-light" onclick="openDemo()">Book a Live Demo →</button>
       <a href="#product" class="btn btn-dark">See How It Works</a>
     </div>
   </div>
@@ -447,10 +451,481 @@
   </div>
 </footer>
 
-<!-- Chat widget -->
-<div class="chat" title="Ask AeroZag AI">
-  <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+<!-- ============ Book a Demo modal ============ -->
+<div class="demo-overlay" id="demoOverlay" onclick="if(event.target===this)closeDemo()">
+  <div class="demo-modal" role="dialog" aria-modal="true" aria-labelledby="demoTitle">
+    <button class="demo-x" onclick="closeDemo()" aria-label="Close">✕</button>
+    <div class="demo-grid">
+      <!-- Left rail: value reassurance -->
+      <aside class="demo-aside">
+        <div class="demo-aside-top">
+          <img src="assets/mark.png" alt="" class="demo-logo" />
+          <div class="demo-aside-brand">AeroZag</div>
+        </div>
+        <h3 class="demo-aside-h">See it on a real airline conversation.</h3>
+        <ul class="demo-points">
+          <li><span>✓</span> 30-minute live walkthrough with our team</li>
+          <li><span>✓</span> Run on your actual passenger scenarios</li>
+          <li><span>✓</span> Queries, add-ons, payment &amp; escalation in action</li>
+          <li><span>✓</span> No commitment, no pressure</li>
+        </ul>
+        <div class="demo-aside-foot">
+          Prefer to chat first? <a href="#" onclick="closeDemo();openChat();return false;">Talk to Zara →</a>
+        </div>
+      </aside>
+
+      <!-- Right: form -->
+      <div class="demo-form-side">
+        <div id="demoFormWrap">
+          <h2 id="demoTitle" class="demo-title">Book your demo</h2>
+          <p class="demo-sub">Tell us a little about your airline and we'll set up a tailored session.</p>
+          <form id="demoForm" novalidate>
+            <div class="demo-row">
+              <label>Full name <span class="req">*</span>
+                <input name="name" type="text" required placeholder="Jane Cooper" />
+              </label>
+              <label>Work email <span class="req">*</span>
+                <input name="email" type="email" required placeholder="jane@airline.com" />
+              </label>
+            </div>
+            <div class="demo-row">
+              <label>Airline <span class="req">*</span>
+                <input name="airline" type="text" required placeholder="e.g. Fly91" />
+              </label>
+              <label>Your role
+                <input name="role" type="text" placeholder="Head of CX" />
+              </label>
+            </div>
+            <div class="demo-row">
+              <label>Phone
+                <input name="phone" type="tel" placeholder="+91 98765 43210" />
+              </label>
+              <label>Monthly support volume
+                <select name="ticket_vol">
+                  <option value="">Select…</option>
+                  <option>Under 5,000 / mo</option>
+                  <option>5,000 – 25,000 / mo</option>
+                  <option>25,000 – 100,000 / mo</option>
+                  <option>100,000+ / mo</option>
+                </select>
+              </label>
+            </div>
+            <label class="demo-full">What would you like to solve?
+              <textarea name="pain_point" rows="2" placeholder="e.g. Long resolution times, low add-on revenue, agent overload…"></textarea>
+            </label>
+            <!-- honeypot -->
+            <input type="text" name="website" class="demo-hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+            <button type="submit" class="demo-submit" id="demoSubmit">Request my demo</button>
+            <p class="demo-fineprint">By submitting, you agree to be contacted about your demo. We never share your details.</p>
+          </form>
+        </div>
+        <!-- success state -->
+        <div id="demoSuccess" class="demo-success">
+          <div class="demo-check">✓</div>
+          <h2 class="demo-title">You're all set.</h2>
+          <p class="demo-sub">Thanks <span id="demoSuccessName">there</span>, our team will reach out within one business day to schedule your session. Keep an eye on your inbox.</p>
+          <button class="demo-submit" onclick="closeDemo()">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
+
+<style>
+.demo-overlay{position:fixed;inset:0;z-index:200;background:rgba(28,42,48,.55);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:24px;opacity:0;transition:opacity .25s}
+.demo-overlay.open{display:flex;opacity:1}
+.demo-modal{background:#fff;border-radius:18px;width:100%;max-width:880px;max-height:92vh;overflow:auto;position:relative;box-shadow:0 40px 120px rgba(0,0,0,.35);transform:translateY(12px) scale(.98);transition:transform .25s}
+.demo-overlay.open .demo-modal{transform:translateY(0) scale(1)}
+.demo-x{position:absolute;top:16px;right:18px;z-index:3;background:rgba(255,255,255,.85);border:none;width:32px;height:32px;border-radius:50%;font-size:15px;color:var(--gray);cursor:pointer;transition:all .15s}
+.demo-x:hover{background:var(--frost);color:var(--ink)}
+.demo-grid{display:grid;grid-template-columns:300px 1fr}
+
+.demo-aside{background:var(--slate);color:#fff;padding:34px 30px;display:flex;flex-direction:column}
+.demo-aside-top{display:flex;align-items:center;gap:10px;margin-bottom:30px}
+.demo-logo{height:30px;filter:brightness(0) invert(1)}
+.demo-aside-brand{font-weight:700;font-size:18px;letter-spacing:-.01em}
+.demo-aside-h{font-family:'Lora',serif;font-size:24px;line-height:1.3;font-weight:500;margin-bottom:24px}
+.demo-points{list-style:none;display:flex;flex-direction:column;gap:14px;flex:1}
+.demo-points li{display:flex;gap:11px;font-size:14px;color:#d2dbdf;line-height:1.45}
+.demo-points li span{color:var(--orange);font-weight:800;flex-shrink:0}
+.demo-aside-foot{margin-top:26px;padding-top:20px;border-top:1px solid rgba(255,255,255,.14);font-size:13px;color:#aab8be}
+.demo-aside-foot a{color:#fff;font-weight:600}
+
+.demo-form-side{padding:38px 36px 32px}
+.demo-title{font-size:25px;font-weight:800;letter-spacing:-.02em;margin-bottom:6px}
+.demo-sub{color:var(--gray);font-size:14px;margin-bottom:24px;line-height:1.5}
+.demo-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+#demoForm label,.demo-full{display:block;font-size:12.5px;font-weight:600;color:var(--slate);margin-bottom:14px}
+.req{color:var(--orange)}
+#demoForm input,#demoForm select,#demoForm textarea{width:100%;margin-top:6px;border:1px solid var(--line);border-radius:9px;padding:10px 12px;font-size:14px;font-family:inherit;color:var(--ink);outline:none;transition:border-color .15s,box-shadow .15s;background:#fff}
+#demoForm input:focus,#demoForm select:focus,#demoForm textarea:focus{border-color:var(--slate);box-shadow:0 0 0 3px rgba(58,82,95,.1)}
+#demoForm input.invalid{border-color:#e63946;box-shadow:0 0 0 3px rgba(230,57,70,.1)}
+#demoForm textarea{resize:vertical}
+.demo-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.demo-submit{width:100%;background:var(--orange);color:#fff;border:none;border-radius:10px;padding:13px;font-size:15px;font-weight:700;cursor:pointer;margin-top:6px;transition:background .2s}
+.demo-submit:hover{background:#a8431f}
+.demo-submit:disabled{background:var(--gray);cursor:default}
+.demo-fineprint{font-size:11.5px;color:var(--gray);margin-top:12px;text-align:center;line-height:1.4}
+
+.demo-success{display:none;text-align:center;padding:30px 10px;flex-direction:column;align-items:center}
+.demo-success.show{display:flex}
+.demo-check{width:56px;height:56px;border-radius:50%;background:#e9f7ef;color:#22c55e;font-size:28px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:18px}
+.demo-success .demo-submit{max-width:160px;margin-top:20px}
+
+@media(max-width:720px){
+  .demo-grid{grid-template-columns:1fr}
+  .demo-aside{display:none}
+  .demo-row{grid-template-columns:1fr}
+  .demo-form-side{padding:30px 22px 26px}
+}
+</style>
+
+<script>
+(function(){
+  const API_BASE = window.AEROZAG_API_BASE;
+  const overlay = document.getElementById('demoOverlay');
+  const form = document.getElementById('demoForm');
+  const submitBtn = document.getElementById('demoSubmit');
+  const formWrap = document.getElementById('demoFormWrap');
+  const success = document.getElementById('demoSuccess');
+
+  window.openDemo = function(){
+    overlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    formWrap.style.display = 'block';
+    success.classList.remove('show');
+    setTimeout(()=>{ const f = form.querySelector('input[name=name]'); if(f) f.focus(); }, 250);
+  };
+  window.closeDemo = function(){
+    overlay.classList.remove('open');
+    document.body.style.overflow = '';
+  };
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape' && overlay.classList.contains('open')) closeDemo(); });
+
+  form.addEventListener('submit', async function(e){
+    e.preventDefault();
+    // basic validation
+    let ok = true;
+    form.querySelectorAll('[required]').forEach(el=>{
+      const bad = !el.value.trim() || (el.type==='email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value));
+      el.classList.toggle('invalid', bad);
+      if(bad) ok=false;
+    });
+    if(!ok) return;
+
+    const data = Object.fromEntries(new FormData(form).entries());
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Sending…';
+
+    try{
+      const res = await fetch(API_BASE + '/api/leads', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ ...data, source:'demo_modal' })
+      });
+      if(!res.ok) throw new Error('bad status '+res.status);
+      document.getElementById('demoSuccessName').textContent = (data.name||'there').split(' ')[0];
+      formWrap.style.display = 'none';
+      success.classList.add('show');
+    }catch(err){
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Request my demo';
+      alert("Something went wrong sending your request. Please email us at hello@aerozag.ai and we'll set it up.");
+    }
+  });
+})();
+</script>
+
+<!-- Chat widget -->
+<div class="chat-teaser" id="chatTeaser" onclick="dismissTeaser(false)">
+  <button class="ct-close" onclick="event.stopPropagation();dismissTeaser(true)">✕</button>
+  <div class="ct-avatar">Z</div>
+  <div class="ct-body">
+    <div class="ct-name">Zara <span class="ct-dot"></span></div>
+    <div class="ct-msg" id="teaserMsg"></div>
+  </div>
+</div>
+
+<div class="chat-fab" id="chatFab" title="Talk to Zara — AeroZag AI" onclick="toggleChat()">
+  <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+  <span class="chat-badge" id="chatBadge">1</span>
+</div>
+
+<div class="chat-panel" id="chatPanel">
+  <div class="cp-header">
+    <div class="cp-agent">
+      <div class="cp-avatar">Z</div>
+      <div>
+        <div class="cp-name">Zara</div>
+        <div class="cp-sub">AeroZag · AI Sales Assistant</div>
+      </div>
+    </div>
+    <button class="cp-close" onclick="toggleChat()">✕</button>
+  </div>
+  <div class="cp-messages" id="cpMessages"></div>
+  <div class="cp-chips" id="cpChips"></div>
+  <div class="cp-input-row">
+    <input class="cp-input" id="cpInput" placeholder="Type a message…" autocomplete="off" />
+    <button class="cp-send" id="cpSend" onclick="sendMessage()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+    </button>
+  </div>
+</div>
+
+<style>
+/* teaser bubble */
+.chat-teaser{position:fixed;bottom:100px;right:24px;z-index:82;display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:12px 14px 12px 12px;box-shadow:0 8px 32px rgba(0,0,0,.14);border:1px solid var(--line);cursor:pointer;max-width:270px;transition:opacity .3s,transform .3s;animation:teaserIn .4s cubic-bezier(.34,1.56,.64,1) both}
+.chat-teaser.hide{opacity:0;transform:translateY(10px);pointer-events:none}
+@keyframes teaserIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.ct-close{position:absolute;top:6px;right:8px;background:none;border:none;color:var(--gray);font-size:14px;cursor:pointer;line-height:1;padding:0}
+.ct-close:hover{color:var(--ink)}
+.ct-avatar{width:36px;height:36px;border-radius:50%;background:var(--orange);color:#fff;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ct-body{padding-right:12px}
+.ct-name{font-size:12px;font-weight:600;color:var(--slate);margin-bottom:2px;display:flex;align-items:center;gap:5px}
+.ct-dot{width:7px;height:7px;border-radius:50%;background:#22c55e;display:inline-block}
+.ct-msg{font-size:13px;color:var(--ink);line-height:1.45}
+
+.chat-fab{position:fixed;bottom:24px;right:24px;z-index:80;width:62px;height:62px;border-radius:50%;background:var(--orange);box-shadow:0 12px 36px rgba(192,84,48,.42);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .2s;border:none}
+.chat-fab:hover{transform:scale(1.06)}
+.chat-fab svg{width:28px;height:28px}
+.chat-badge{position:absolute;top:2px;right:2px;background:#e63946;color:#fff;font-size:11px;font-weight:700;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
+.chat-badge.hidden{display:none}
+
+.chat-panel{position:fixed;bottom:100px;right:24px;z-index:81;width:370px;max-height:560px;background:#fff;border-radius:16px;box-shadow:0 24px 64px rgba(0,0,0,.18);display:none;flex-direction:column;overflow:hidden;border:1px solid var(--line)}
+.chat-panel.open{display:flex}
+
+.cp-header{background:var(--slate);padding:16px 18px;display:flex;align-items:center;justify-content:space-between}
+.cp-agent{display:flex;align-items:center;gap:12px}
+.cp-avatar{width:40px;height:40px;border-radius:50%;background:var(--orange);color:#fff;font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.cp-name{color:#fff;font-weight:600;font-size:15px}
+.cp-sub{color:#aab8be;font-size:12px}
+.cp-close{background:none;border:none;color:#aab8be;font-size:18px;cursor:pointer;padding:4px;line-height:1;transition:color .2s}
+.cp-close:hover{color:#fff}
+
+.cp-messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
+.msg{max-width:82%;padding:10px 14px;border-radius:14px;font-size:14px;line-height:1.55;word-break:break-word}
+.msg.bot{background:var(--frost);color:var(--ink);align-self:flex-start;border-radius:4px 14px 14px 14px}
+.msg.user{background:var(--slate);color:#fff;align-self:flex-end;border-radius:14px 14px 4px 14px}
+.msg.typing{background:var(--frost);align-self:flex-start;padding:12px 16px}
+.typing-dots span{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--gray);margin:0 2px;animation:blink 1.2s infinite}
+.typing-dots span:nth-child(2){animation-delay:.2s}
+.typing-dots span:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.2}40%{opacity:1}}
+
+.cp-chips{padding:0 12px 8px;display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--frost);border:1px solid var(--line);color:var(--slate);font-size:12px;font-weight:500;padding:5px 12px;border-radius:20px;cursor:pointer;transition:all .15s;white-space:nowrap}
+.chip:hover{background:var(--slate);color:#fff;border-color:var(--slate)}
+
+.cp-input-row{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line);background:#fff}
+.cp-input{flex:1;border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:14px;font-family:inherit;outline:none;transition:border-color .2s}
+.cp-input:focus{border-color:var(--slate)}
+.cp-send{width:38px;height:38px;border-radius:8px;background:var(--orange);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s;flex-shrink:0}
+.cp-send:hover{background:#a84628}
+.cp-send:disabled{background:var(--gray);cursor:default}
+.cp-send svg{width:16px;height:16px}
+
+@media(max-width:420px){.chat-panel{width:calc(100vw - 24px);right:12px;bottom:90px}}
+</style>
+
+<script>
+(function(){
+  // ── Config ──────────────────────────────────────────────────────────────────
+  const API_BASE = window.AEROZAG_API_BASE;
+
+  const SESSION_ID = 'sess_' + Math.random().toString(36).slice(2) + Date.now();
+  let history = [];
+  let isOpen = false;
+  let isTyping = false;
+  let chatStarted = false;
+
+  const panel = document.getElementById('chatPanel');
+  const messages = document.getElementById('cpMessages');
+  const input = document.getElementById('cpInput');
+  const sendBtn = document.getElementById('cpSend');
+  const chips = document.getElementById('cpChips');
+  const badge = document.getElementById('chatBadge');
+  const teaser = document.getElementById('chatTeaser');
+  const teaserMsg = document.getElementById('teaserMsg');
+
+  // ── Teaser bubble ─────────────────────────────────────────────────────────
+  const teaserMessages = [
+    "👋 Hi there! Curious how AeroZag works for regional airlines?",
+    "✈️ We help airlines resolve 80% of passenger queries instantly. Want to see how?",
+    "💬 Book a 15-min demo and see AeroZag live on a real airline conversation.",
+    "🚀 See what an AI-powered passenger chatbot looks like for your airline."
+  ];
+
+  let teaserDismissed = false;
+
+  function showTeaser() {
+    if (teaserDismissed || isOpen) return;
+    const msg = teaserMessages[Math.floor(Math.random() * teaserMessages.length)];
+    teaserMsg.textContent = msg;
+    teaser.classList.remove('hide');
+    // Auto-dismiss after 8s (not a manual close, not a click-to-open)
+    setTimeout(() => { if (!isOpen && !teaserDismissed) teaser.classList.add('hide'); }, 8000);
+  }
+
+  window.dismissTeaser = function(manual) {
+    teaser.classList.add('hide');
+    if (manual) {
+      // ✕ button clicked — just hide, don't open chat
+      teaserDismissed = true;
+    } else {
+      // clicked the bubble body — open chat
+      if (!isOpen) toggleChat();
+    }
+  };
+
+  // Show teaser after 3s on page load
+  setTimeout(showTeaser, 3000);
+
+  // ── Open / close ─────────────────────────────────────────────────────────
+  window.toggleChat = function() {
+    isOpen = !isOpen;
+    panel.classList.toggle('open', isOpen);
+    if (isOpen) {
+      teaser.style.display = 'none';
+      badge.classList.add('hidden');
+      if (!chatStarted) { chatStarted = true; showGreeting(); }
+      setTimeout(() => input.focus(), 100);
+    }
+  };
+
+  window.openChat = function(intent) {
+    if (!isOpen) toggleChat();
+    if (intent === 'book_demo' && !chatStarted) {
+      chatStarted = true;
+      showGreeting('demo');
+    }
+  };
+
+  // ── Greeting ─────────────────────────────────────────────────────────────
+  function showGreeting(intent) {
+    if (intent === 'demo') {
+      addBotMessage("Great, let's get a demo on the calendar. I'm Zara, AeroZag's AI assistant. Which airline are you with and what's your role?");
+      setChips(['Book 15-min demo', 'See a quick overview first', 'Ask a question']);
+    } else {
+      addBotMessage("Hi, I'm Zara, AeroZag's AI assistant. What brings you here today?");
+      setChips(['How does AeroZag work?', 'I want to book a demo', 'Tell me about pricing', 'We\'re evaluating options']);
+    }
+  }
+
+  // ── Message rendering ────────────────────────────────────────────────────
+  function addBotMessage(text) {
+    const el = document.createElement('div');
+    el.className = 'msg bot';
+    el.innerHTML = linkify(text);
+    messages.appendChild(el);
+    scrollBottom();
+  }
+
+  function addUserMessage(text) {
+    const el = document.createElement('div');
+    el.className = 'msg user';
+    el.textContent = text;
+    messages.appendChild(el);
+    scrollBottom();
+  }
+
+  function showTyping() {
+    const el = document.createElement('div');
+    el.className = 'msg typing';
+    el.id = 'typingIndicator';
+    el.innerHTML = '<div class="typing-dots"><span></span><span></span><span></span></div>';
+    messages.appendChild(el);
+    scrollBottom();
+    return el;
+  }
+
+  function removeTyping() {
+    const el = document.getElementById('typingIndicator');
+    if (el) el.remove();
+  }
+
+  function setChips(options) {
+    chips.innerHTML = '';
+    options.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'chip';
+      btn.textContent = opt;
+      btn.onclick = () => { chips.innerHTML = ''; handleSend(opt); };
+      chips.appendChild(btn);
+    });
+  }
+
+  function scrollBottom() {
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  function linkify(text) {
+    return text
+      // Safety net: strip any stray chips line the backend didn't catch
+      .replace(/^\s*CHIPS:.*$/im, '')
+      .replace(/\n?→[^\n]*·[^\n]*$/m, '')
+      .trim()
+      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\n/g, '<br>');
+  }
+
+  // ── Send flow ────────────────────────────────────────────────────────────
+  window.sendMessage = function() {
+    const text = input.value.trim();
+    if (!text || isTyping) return;
+    input.value = '';
+    handleSend(text);
+  };
+
+  async function handleSend(text) {
+    if (isTyping) return;
+    chips.innerHTML = '';
+    addUserMessage(text);
+    isTyping = true;
+    sendBtn.disabled = true;
+    const typingEl = showTyping();
+
+    try {
+      const res = await fetch(API_BASE + '/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ session_id: SESSION_ID, message: text, history })
+      });
+
+      removeTyping();
+
+      if (!res.ok) throw new Error('API error ' + res.status);
+
+      const data = await res.json();
+      history.push({ role: 'user', content: text });
+      history.push({ role: 'assistant', content: data.reply });
+
+      // Keep last 10 exchanges in history to avoid huge payloads
+      if (history.length > 20) history = history.slice(-20);
+
+      addBotMessage(data.reply);
+
+      if (Array.isArray(data.chips) && data.chips.length) {
+        setChips(data.chips);
+      } else if (data.demo_booked) {
+        setChips(['Perfect, I\'ll wait for the invite', 'Can we schedule for next week?']);
+      } else if (data.lead_captured) {
+        setChips(['Thanks! What happens next?', 'I have another question']);
+      }
+    } catch (err) {
+      removeTyping();
+      addBotMessage("Sorry, I'm having connectivity issues. You can reach us at **hello@aerozag.ai** or click the demo button above.");
+    } finally {
+      isTyping = false;
+      sendBtn.disabled = false;
+      input.focus();
+    }
+  }
+
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+  });
+})();
+</script>
 
 </body>
 </html>
